@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Cheat Sheet</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2128;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #7d8590;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --yellow: #d29922;
+    --orange: #f0883e;
+    --purple: #bc8cff;
+    --pink: #ff7b72;
+    --teal: #39d353;
+    --tab-active: #1f6feb;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .logo span { color: var(--yellow); }
+
+  #search {
+    flex: 1;
+    max-width: 400px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 12px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  #search:focus { border-color: var(--accent); }
+  #search::placeholder { color: var(--muted); }
+
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+  }
+  nav::-webkit-scrollbar { height: 3px; background: transparent; }
+  nav::-webkit-scrollbar-thumb { background: var(--border); }
+
+  .tab {
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border: none;
+    background: none;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  main { padding: 24px; max-width: 1200px; margin: 0 auto; }
+
+  .section { display: none; }
+  .section.active { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+
+  .card-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .card-body { padding: 14px; }
+
+  pre {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .kw   { color: var(--pink); }
+  .fn   { color: var(--accent); }
+  .st   { color: var(--green); }
+  .cm   { color: var(--muted); font-style: italic; }
+  .nb   { color: var(--orange); }
+  .num  { color: var(--purple); }
+  .op   { color: var(--yellow); }
+
+  .desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .tag-blue   { background: #1f3a5f; color: var(--accent); }
+  .tag-green  { background: #1a3a1a; color: var(--green); }
+  .tag-orange { background: #3a2a10; color: var(--orange); }
+  .tag-purple { background: #2a1f40; color: var(--purple); }
+  .tag-pink   { background: #3a1f1f; color: var(--pink); }
+
+  .no-results {
+    display: none;
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .no-results.show { display: block; }
+
+  .search-section { display: none; }
+  .search-section.active { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+
+  @media (max-width: 600px) {
+    main { padding: 16px; }
+    .section.active, .search-section.active { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">&gt;&gt;&gt; <span>py</span>.ref</div>
+  <input type="text" id="search" placeholder="search functions, methods..." autocomplete="off" spellcheck="false">
+</header>
+
+<nav>
+  <button class="tab active" data-tab="basics">Basics</button>
+  <button class="tab" data-tab="strings">Strings</button>
+  <button class="tab" data-tab="lists">Lists</button>
+  <button class="tab" data-tab="dicts">Dicts</button>
+  <button class="tab" data-tab="sets">Sets / Tuples</button>
+  <button class="tab" data-tab="builtins">Built-ins</button>
+  <button class="tab" data-tab="flow">Control Flow</button>
+  <button class="tab" data-tab="funcs">Functions</button>
+  <button class="tab" data-tab="comprehensions">Comprehensions</button>
+  <button class="tab" data-tab="itertools">iter / functools</button>
+  <button class="tab" data-tab="classes">Classes</button>
+  <button class="tab" data-tab="regex">Regex</button>
+  <button class="tab" data-tab="generators">Generators</button>
+  <button class="tab" data-tab="modules">Modules</button>
+  <button class="tab" data-tab="tricks">Tricks</button>
+</nav>
+
+<main>
+
+<!-- SEARCH RESULTS -->
+<div class="search-section" id="search-results">
+  <div class="no-results show" id="no-results">no matches found</div>
+</div>
+
+<!-- ===== BASICS ===== -->
+<div class="section active" id="tab-basics">
+
+  <div class="card" data-keywords="variable types int float str bool none assign">
+    <div class="card-header"><div class="card-dot" style="background:#58a6ff"></div><span class="card-title">Data types</span></div>
+    <div class="card-body">
+<pre><span class="cm"># core types</span>
+x <span class="op">=</span> <span class="num">42</span>          <span class="cm"># int</span>
+y <span class="op">=</span> <span class="num">3.14</span>        <span class="cm"># float</span>
+s <span class="op">=</span> <span class="st">"hello"</span>     <span class="cm"># str</span>
+b <span class="op">=</span> <span class="kw">True</span>        <span class="cm"># bool</span>
+n <span class="op">=</span> <span class="kw">None</span>        <span class="cm"># NoneType</span>
+
+<span class="fn">type</span>(x)        <span class="cm"># &lt;class 'int'&gt;</span>
+<span class="fn">isinstance</span>(x, <span class="nb">int</span>)  <span class="cm"># True</span>
+
+<span class="cm"># casting</span>
+<span class="fn">int</span>(<span class="st">"42"</span>)      <span class="cm"># 42</span>
+<span class="fn">float</span>(<span class="num">5</span>)       <span class="cm"># 5.0</span>
+<span class="fn">str</span>(<span class="num">99</span>)        <span class="cm"># "99"</span>
+<span class="fn">bool</span>(<span class="num">0</span>)        <span class="cm"># False  (0, "", [], {} are falsy)</span></pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="arithmetic operators math modulo floor division power">
+    <div class="card-header"><div class="card-dot" style="background:#d29922"></div><span class="card-title">Operators</span></div>
+    <div class="card-body">
+<pre><span class="cm"># arithmetic</span>
+<span class="num">10</span> <span class="op">+</span> <span class="num">3</span>   <span class="cm"># 13</span>
+<span class="num">10</span> <span class="op">-</span> <span class="num">3</span>   <span class="cm"># 7</span>
+<span class="num">10</span> <span class="op">*</span> <span class="num">3</span>   <span class="cm"># 30</span>
+<span class="num">10</span> <span class="op">/</span> <span class="num">3</span>   <span class="cm"># 3.333...  (always float)</span>
+<span class="num">10</span> <span class="op">//</span> <span class="num">3</span>  <span class="cm"># 3          floor division</span>
+<span class="num">10</span> <span class="op">%</span> <span class="num">3</span>   <span class="cm"># 1          modulo</span>
+<span class="num">2</span> <span class="op">**</span> <span class="num">8</span>   <span class="cm"># 256        exponent</span>
+
+<span class="cm"># comparison  →  bool</span>
+<span class="op">==  !=  &lt;  &gt;  &lt;=  &gt;=</span>
+
+<span class="cm"># logical</span>
+<span class="kw">and</span>   <span class="kw">or</span>   <span class="kw">not</span>
+
+<span class="cm"># augmented assignment</span>
+x <span class="op">+=</span> <span class="num">1</span>  <span class="cm"># x = x + 1  (works with - * / // % **)</span></pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="print format fstring input">
+    <div class="card-header"><div class="card-dot" style="background:#3fb950"></div><span class="card-title">print & f-strings</span></div>
+    <div class="card-body">
+<pre>name <span class="op">=</span> <span class="st">"Alice"</span>
+score <span class="op">=</span> <span class="num">9.5</span>
+
+<span class="cm"># f-string  (preferred)</span>
+<span class="fn">print</span>(<span class="st">f"<span class="op">{</span>name<span class="op">}</span> scored <span class="op">{</span>score<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"<span class="op">{</span>score<span class="op">:.2f</span>}</span>"</span>)       <span class="cm"># 2 decimal places</span>
+<span class="fn">print</span>(<span class="st">f"<span class="op">{</span><span class="num">1000000</span><span class="op">:,</span>}</span>"</span>)        <span class="cm"># 1,000,000</span>
+<span class="fn">print</span>(<span class="st">f"<span class="op">{</span>score<span class="op">:>10</span>}</span>"</span>)        <span class="cm"># right-align in 10 chars</span>
+<span class="fn">print</span>(<span class="st">f"<span class="op">{</span><span class="num">42</span><span class="op">:04d</span>}</span>"</span>)           <span class="cm"># zero-pad → 0042</span>
+
+<span class="cm"># sep & end</span>
+<span class="fn">print</span>(<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, sep<span class="op">=</span><span class="st">"-"</span>)       <span class="cm"># 1-2-3</span>
+<span class="fn">print</span>(<span class="st">"no newline"</span>, end<span class="op">=</span><span class="st">""</span>)</pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="unpacking multiple assignment swap walrus">
+    <div class="card-header"><div class="card-dot" style="background:#bc8cff"></div><span class="card-title">Unpacking & assignment</span></div>
+    <div class="card-body">
+<pre><span class="cm"># multiple assignment</span>
+a, b, c <span class="op">=</span> <span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>
+
+<span class="cm"># swap</span>
+a, b <span class="op">=</span> b, a
+
+<span class="cm"># starred unpacking</span>
+first, <span class="op">*</span>rest <span class="op">=</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>]  <span class="cm"># first=1, rest=[2,3,4]</span>
+<span class="op">*</span>head, last <span class="op">=</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>]  <span class="cm"># head=[1,2,3], last=4</span>
+
+<span class="cm"># walrus operator  :=  (assign + test)</span>
+<span class="kw">if</span> (n <span class="op">:=</span> <span class="fn">len</span>(a_list)) <span class="op">&gt;</span> <span class="num">10</span>:
+    <span class="fn">print</span>(<span class="st">f"<span class="op">{</span>n<span class="op">}</span> items"</span>)</pre>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== STRINGS ===== -->
+<div class="section" id="tab-strings">
+
+  <div class="card" data-keywords="string slice index negative">
+    <div class="card-header"><div class="card-dot" style="background:#3fb950"></div><span class="card-title">Indexing & slicing</span></div>
+    <div class="card-body">
+<pre>s <span class="op">=</span> <span class="st">"Hello, World!"</span>
+
+s[<span class="num">0</span>]       <span class="cm"># 'H'</span>
+s[<span class="op">-</span><span class="num">1</span>]      <span class="cm"># '!'</span>
+s[<span class="num">0</span>:<span class="num">5</span>]     <span class="cm"># 'Hello'</span>
+s[<span class="num">7</span>:]      <span class="cm"># 'World!'</span>
+s[:<span class="num">5</span>]      <span class="cm"># 'Hello'</span>
+s[::<span class="op">-</span><span class="num">1</span>]    <span class="cm"># '!dlroW ,olleH'  (reverse)</span>
+s[<span class="num">2</span>:<span class="num">10</span>:<span class="num">2</span>]  <span class="cm"># 'lo o'  (step 2)</span>
+
+<span class="fn">len</span>(s)     <span class="cm"># 13</span></pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="string methods upper lower strip split join replace find count startswith endswith">
+    <div class="card-header"><div class="card-dot" style="background:#3fb950"></div><span class="card-title">String methods</span></div>
+    <div class="card-body">
+<pre>s <span class="op">=</span> <span class="st">"  Hello World  "</span>
+
+s.<span class="fn">upper</span>()              <span class="cm"># "  HELLO WORLD  "</span>
+s.<span class="fn">lower</span>()              <span class="cm"># "  hello world  "</span>
+s.<span class="fn">strip</span>()              <span class="cm"># "Hello World"</span>
+s.<span class="fn">lstrip</span>() / <span class="fn">rstrip</span>() <span class="cm"># left / right only</span>
+s.<span class="fn">replace</span>(<span class="st">"World"</span>,<span class="st">"Py"</span>) <span class="cm"># "  Hello Py  "</span>
+s.<span class="fn">split</span>()              <span class="cm"># ['Hello', 'World']</span>
+s.<span class="fn">split</span>(<span class="st">","</span>)           <span class="cm"># split on comma</span>
+<span class="st">"-"</span>.<span class="fn">join</span>([<span class="st">"a"</span>,<span class="st">"b"</span>])  <span class="cm"># "a-b"</span>
+
+s <span class="op">=</span> <span class="st">"Hello World"</span>
+s.<span class="fn">startswith</span>(<span class="st">"He"</span>)    <span class="cm"># True</span>
+s.<span class="fn">endswith</span>(<span class="st">"ld"</span>)      <span class="cm"># True</span>
+s.<span class="fn">find</span>(<span class="st">"World"</span>)       <span class="cm"># 6  (-1 if not found)</span>
+s.<span class="fn">count</span>(<span class="st">"l"</span>)          <span class="cm"># 3</span>
+s.<span class="fn">title</span>()             <span class="cm"># "Hello World"</span>
+s.<span class="fn">capitalize</span>()        <span class="cm"># "Hello world"</span>
+s.<span class="fn">isdigit</span>()  <span class="fn">isalpha</span>() <span class="fn">isalnum</span>() <span class="fn">isspace</span>()</pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="string format center ljust rjust zfill">
+    <div class="card-header"><div class="card-dot" style="background:#3fb950"></div><span class="card-title">Padding & formatting</span></div>
+    <div class="card-body">
+<pre>s <span class="op">=</span> <span class="st">"hi"</span>
+
+s.<span class="fn">center</span>(<span class="num">10</span>)         <span class="cm"># "    hi    "</span>
+s.<span class="fn">center</span>(<span class="num">10</span>, <span class="st">"*"</span>)   <span class="cm"># "****hi****"</span>
+s.<span class="fn">ljust</span>(<span class="num">10</span>)          <span class="cm"># "hi        "</span>
+s.<span class="fn">rjust</span>(<span class="num">10</span>)          <span class="cm"># "        hi"</span>
+s.<span class="fn">zfill</span>(<span class="num">5</span>)           <span class="cm"># "000hi"</span>
+
+<span class="cm"># ord / chr</span>
+<span class="fn">ord</span>(<span class="st">"A"</span>)             <span class="cm"># 65</span>
+<span class="fn">chr</span>(<span class="num">65</span>)              <span class="cm"># "A"</span></pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="string check in contains membership">
+    <div class="card-header"><div class="card-dot" style="background:#3fb950"></div><span class="card-title">Checking & membership</span></div>
+    <div class="card-body">
+<pre>s <span class="op">=</span> <span class="st">"Python rocks"</span>
+
+<span class="st">"rocks"</span> <span class="kw">in</span> s         <span class="cm"># True</span>
+<span class="st">"java"</span> <span class="kw">not in</span> s      <span class="cm"># True</span>
+
+<span class="cm"># string ×  repeat</span>
+<span class="st">"ab"</span> <span class="op">*</span> <span class="num">3</span>              <span class="cm"># "ababab"</span>
+
+<span class="cm"># multiline</span>
+text <span class="op">=</span> <span class="st">"""line one
+line two
+line three"""</span>
+
+<span class="cm"># splitlines</span>
+text.<span class="fn">splitlines</span>()     <span class="cm"># ['line one', 'line two', ...]</span></pre>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== LISTS ===== -->
+<div class="section" id="tab-lists">
+
+  <div class="card" data-keywords="list create index slice append extend insert remove pop">
+    <div class="card-header"><div class="card-dot" style="background:#f0883e"></div><span class="card-title">List basics</span></div>
+    <div class="card-body">
+<pre>lst <span class="op">=</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>]
+
+lst[<span class="num">0</span>]         <span class="cm"># 1</span>
+lst[<span class="op">-</span><span class="num">1</span>]        <span class="cm"># 5</span>
+lst[<span class="num">1</span>:<span class="num">3</span>]       <span class="cm"># [2, 3]</span>
+lst[::<span class="op">-</span><span class="num">1</span>]      <span class="cm"># [5, 4, 3, 2, 1]  reversed copy</span>
+
+lst.<span class="fn">append</span>(<span class="num">6</span>)  <span class="cm"># [1,2,3,4,5,6]</span>
+lst.<span class="fn">extend</span>([<span class="num">7</span>,<span class="num">8</span>]) <span class="cm"># adds multiple</span>
+lst.<span class="fn">insert</span>(<span class="num">0</span>, <span class="num">0</span>) <span class="cm"># insert at index 0</span>
+lst.<span class="fn">remove</span>(<span class="num">3</span>)  <span class="cm"># removes first 3</span>
+lst.<span class="fn">pop</span>()      <span class="cm"># removes & returns last</span>
+lst.<span class="fn">pop</span>(<span class="num">0</span>)     <span class="cm"># removes & returns index 0</span>
+lst.<span class="fn">clear</span>()    <span class="cm"># []</span></pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="list sort reverse index count copy">
+    <div class="card-header"><div class="card-dot" style="background:#f0883e"></div><span class="card-title">Sorting & searching</span></div>
+    <div class="card-body">
+<pre>lst <span class="op">=</span> [<span class="num">3</span>, <span class="num">1</span>, <span class="num">4</span>, <span class="num">1</span>, <span class="num">5</span>]
+
+lst.<span class="fn">sort</span>()                   <span class="cm"># in-place asc</span>
+lst.<span class="fn">sort</span>(reverse<span class="op">=</span><span class="kw">True</span>)       <span class="cm"># in-place desc</span>
+lst.<span class="fn">sort</span>(key<span class="op">=</span><span class="fn">abs</span>)            <span class="cm"># sort by key fn</span>
+
+<span class="fn">sorted</span>(lst)                  <span class="cm"># new sorted list</span>
+<span class="fn">sorted</span>(lst, reverse<span class="op">=</span><span class="kw">True</span>)   <span class="cm"># new desc sorted</span>
+<span class="fn">sorted</span>(lst, key<span class="op">=</span><span class="kw">lambda</span> x: x[<span class="num">1</span>]) <span class="cm"># sort by index</span>
+
+lst.<span class="fn">reverse</span>()                <span class="cm"># in-place reverse</span>
+lst.<span class="fn">index</span>(<span class="num">4</span>)                 <span class="cm"># 2  (first position)</span>
+lst.<span class="fn">count</span>(<span class="num">1</span>)                 <span class="cm"># 2</span>
+lst.<span class="fn">copy</span>()                   <span class="cm"># shallow copy</span>
+lst2 <span class="op">=</span> lst[:]                <span class="cm"># shallow copy via slice</span></pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="list zip enumerate range len sum min max">
+    <div class="card-header"><div class="card-dot" style="background:#f0883e"></div><span class="card-title">Useful patterns</span></div>
+    <div class="card-body">
+<pre>nums <span class="op">=</span> [<span class="num">4</span>, <span class="num">2</span>, <span class="num">7</span>, <span class="num">1</span>]
+
+<span class="fn">len</span>(nums)            <span class="cm"># 4</span>
+<span class="fn">sum</span>(nums)            <span class="cm"># 14</span>
+<span class="fn">min</span>(nums)            <span class="cm"># 1</span>
+<span class="fn">max</span>(nums)            <span class="cm"># 7</span>
+<span class="num">5</span> <span class="kw">in</span> nums            <span class="cm"># False</span>
+
+<span class="cm"># enumerate — index + value</span>
+<span class="kw">for</span> i, v <span class="kw">in</span> <span class="fn">enumerate</span>(nums):
+    <span class="fn">print</span>(i, v)
+
+<span class="cm"># zip — pair up lists</span>
+<span class="kw">for</span> a, b <span class="kw">in</span> <span class="fn">zip</span>([<span class="num">1</span>,<span class="num">2</span>], [<span class="st">"a"</span>,<span class="st">"b"</span>]):
+    <span class="fn">print</span>(a, b)
+
+<span class="cm"># flatten nested list</span>
+flat <span class="op">=</span> [x <span class="kw">for</span> row <span class="kw">in</span> matrix <span class="kw">for</span> x <span class="kw">in</span> row]</pre>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== DICTS ===== -->
+<div class="section" id="tab-dicts">
+
+  <div class="card" data-keywords="dict create get keys values items update pop delete">
+    <div class="card-header"><div class="card-dot" style="background:#bc8cff"></div><span class="card-title">Dict basics</span></div>
+    <div class="card-body">
+<pre>d <span class="op">=</span> {<span class="st">"name"</span>: <span class="st">"Alice"</span>, <span class="st">"age"</span>: <span class="num">30</span>}
+
+d[<span class="st">"name"</span>]            <span class="cm"># "Alice"  (KeyError if missing)</span>
+d.<span class="fn">get</span>(<span class="st">"name"</span>)        <span class="cm"># "Alice"</span>
+d.<span class="fn">get</span>(<span class="st">"x"</span>, <span class="st">"default"</span>) <span class="cm"># "default" if key missing</span>
+
+d[<span class="st">"city"</span>] <span class="op">=</span> <span class="st">"London"</span>  <span class="cm"># add / update</span>
+d.<span class="fn">update</span>({<span class="st">"age"</span>: <span class="num">31</span>}) <span class="cm"># merge dict in</span>
+d.<span class="fn">pop</span>(<span class="st">"age"</span>)          <span class="cm"># removes, returns value</span>
+<span class="kw">del</span> d[<span class="st">"city"</span>]         <span class="cm"># delete key</span>
+
+d.<span class="fn">keys</span>()   <span class="cm"># dict_keys([...])</span>
+d.<span class="fn">values</span>() <span class="cm"># dict_values([...])</span>
+d.<span class="fn">items</span>()  <span class="cm"># dict_items([(k,v), ...])</span>
+
+<span class="st">"name"</span> <span class="kw">in</span> d          <span class="cm"># True</span></pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="dict iterate loop for items defaultdict setdefault">
+    <div class="card-header"><div class="card-dot" style="background:#bc8cff"></div><span class="card-title">Iterating & patterns</span></div>
+    <div class="card-body">
+<pre><span class="cm"># iterate key-value pairs</span>
+<span class="kw">for</span> k, v <span class="kw">in</span> d.<span class="fn">items</span>():
+    <span class="fn">print</span>(<span class="st">f"<span class="op">{</span>k<span class="op">}</span>: <span class="op">{</span>v<span class="op">}</span>"</span>)
+
+<span class="cm"># setdefault  (get or create)</span>
+d.<span class="fn">setdefault</span>(<span class="st">"score"</span>, <span class="num">0</span>)  <span class="cm"># adds key if absent</span>
+
+<span class="cm"># defaultdict  (auto-creates missing keys)</span>
+<span class="kw">from</span> collections <span class="kw">import</span> defaultdict
+freq <span class="op">=</span> defaultdict(<span class="nb">int</span>)
+<span class="kw">for</span> ch <span class="kw">in</span> <span class="st">"hello"</span>:
+    freq[ch] <span class="op">+=</span> <span class="num">1</span>  <span class="cm"># {'h':1,'e':1,'l':2,'o':1}</span>
+
+<span class="cm"># dict comprehension</span>
+sq <span class="op">=</span> {x: x<span class="op">**</span><span class="num">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>)}
+
+<span class="cm"># merge dicts  (Python 3.9+)</span>
+merged <span class="op">=</span> d1 <span class="op">|</span> d2</pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="counter most common counter collections">
+    <div class="card-header"><div class="card-dot" style="background:#bc8cff"></div><span class="card-title">Counter</span></div>
+    <div class="card-body">
+<pre><span class="kw">from</span> collections <span class="kw">import</span> Counter
+
+c <span class="op">=</span> Counter(<span class="st">"abracadabra"</span>)
+<span class="cm"># Counter({'a':5,'b':2,'r':2,'c':1,'d':1})</span>
+
+c.<span class="fn">most_common</span>(<span class="num">2</span>)  <span class="cm"># [('a',5), ('b',2)]</span>
+c[<span class="st">"a"</span>]            <span class="cm"># 5</span>
+c[<span class="st">"z"</span>]            <span class="cm"># 0  (no KeyError!)</span>
+
+c2 <span class="op">=</span> Counter([<span class="num">1</span>,<span class="num">2</span>,<span class="num">2</span>,<span class="num">3</span>])
+c <span class="op">+</span> c2  <span class="cm"># combine counts</span></pre>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== SETS / TUPLES ===== -->
+<div class="section" id="tab-sets">
+
+  <div class="card" data-keywords="set add remove union intersection difference discard">
+    <div class="card-header"><div class="card-dot" style="background:#58a6ff"></div><span class="card-title">Sets</span></div>
+    <div class="card-body">
+<pre>s <span class="op">=</span> {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>}
+s <span class="op">=</span> <span class="fn">set</span>([<span class="num">1</span>, <span class="num">2</span>, <span class="num">2</span>, <span class="num">3</span>])   <span class="cm"># {1, 2, 3}  (deduped)</span>
+
+s.<span class="fn">add</span>(<span class="num">4</span>)                 <span class="cm"># {1,2,3,4}</span>
+s.<span class="fn">discard</span>(<span class="num">2</span>)             <span class="cm"># safe remove (no error)</span>
+s.<span class="fn">remove</span>(<span class="num">2</span>)              <span class="cm"># KeyError if missing</span>
+
+a <span class="op">=</span> {<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>}; b <span class="op">=</span> {<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>}
+
+a <span class="op">|</span> b   <span class="cm"># {1,2,3,4}  union</span>
+a <span class="op">&</span> b   <span class="cm"># {2,3}      intersection</span>
+a <span class="op">-</span> b   <span class="cm"># {1}        difference</span>
+a <span class="op">^</span> b   <span class="cm"># {1,4}      symmetric diff</span>
+
+a.<span class="fn">issubset</span>(b)            <span class="cm"># False</span>
+a.<span class="fn">issuperset</span>(b)          <span class="cm"># False</span>
+<span class="num">2</span> <span class="kw">in</span> a                   <span class="cm"># True  (O(1) lookup!)</span></pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="tuple immutable namedtuple pack unpack">
+    <div class="card-header"><div class="card-dot" style="background:#58a6ff"></div><span class="card-title">Tuples</span></div>
+    <div class="card-body">
+<pre>t <span class="op">=</span> (<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>)          <span class="cm"># immutable list</span>
+t <span class="op">=</span> <span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>            <span class="cm"># parens optional</span>
+single <span class="op">=</span> (<span class="num">42</span>,)         <span class="cm"># trailing comma = tuple</span>
+
+t[<span class="num">0</span>]                   <span class="cm"># 1</span>
+a, b, c <span class="op">=</span> t           <span class="cm"># unpack</span>
+
+<span class="cm"># namedtuple</span>
+<span class="kw">from</span> collections <span class="kw">import</span> namedtuple
+Point <span class="op">=</span> namedtuple(<span class="st">"Point"</span>, [<span class="st">"x"</span>, <span class="st">"y"</span>])
+p <span class="op">=</span> Point(<span class="num">3</span>, <span class="num">4</span>)
+p.x     <span class="cm"># 3</span>
+p.y     <span class="cm"># 4</span>
+
+<span class="cm"># tuples as dict keys (lists can't be)</span>
+d <span class="op">=</span> {(<span class="num">0</span>,<span class="num">0</span>): <span class="st">"origin"</span>}</pre>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== BUILT-INS ===== -->
+<div class="section" id="tab-builtins">
+
+  <div class="card" data-keywords="range len abs round divmod pow min max sum">
+    <div class="card-header"><div class="card-dot" style="background:#d29922"></div><span class="card-title">Numeric built-ins</span></div>
+    <div class="card-body">
+<pre><span class="fn">abs</span>(<span class="op">-</span><span class="num">7</span>)            <span class="cm"># 7</span>
+<span class="fn">round</span>(<span class="num">3.7</span>)         <span class="cm"># 4</span>
+<span class="fn">round</span>(<span class="num">3.14159</span>, <span class="num">2</span>)  <span class="cm"># 3.14</span>
+<span class="fn">pow</span>(<span class="num">2</span>, <span class="num">10</span>)         <span class="cm"># 1024  (same as 2**10)</span>
+<span class="fn">divmod</span>(<span class="num">17</span>, <span class="num">5</span>)      <span class="cm"># (3, 2)  quotient, remainder</span>
+
+<span class="fn">min</span>(<span class="num">3</span>, <span class="num">1</span>, <span class="num">4</span>)       <span class="cm"># 1</span>
+<span class="fn">max</span>([<span class="num">5</span>, <span class="num">2</span>, <span class="num">9</span>])     <span class="cm"># 9</span>
+<span class="fn">max</span>([<span class="st">"a"</span>,<span class="st">"bc"</span>], key<span class="op">=</span><span class="fn">len</span>) <span class="cm"># "bc"</span>
+<span class="fn">sum</span>([<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>], <span class="num">10</span>)  <span class="cm"># 16  (10 is start)</span>
+
+<span class="kw">import</span> math
+math.<span class="fn">sqrt</span>(<span class="num">16</span>)      <span class="cm"># 4.0</span>
+math.<span class="fn">floor</span>(<span class="num">3.9</span>)   <span class="cm"># 3</span>
+math.<span class="fn">ceil</span>(<span class="num">3.1</span>)    <span class="cm"># 4</span>
+math.pi            <span class="cm"># 3.14159...</span>
+math.inf           <span class="cm"># infinity</span></pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="range list tuple set dict type isinstance iter next map filter zip">
+    <div class="card-header"><div class="card-dot" style="background:#d29922"></div><span class="card-title">Type & sequence built-ins</span></div>
+    <div class="card-body">
+<pre><span class="fn">range</span>(<span class="num">5</span>)          <span class="cm"># 0 1 2 3 4</span>
+<span class="fn">range</span>(<span class="num">2</span>, <span class="num">8</span>)       <span class="cm"># 2 3 4 5 6 7</span>
+<span class="fn">range</span>(<span class="num">0</span>, <span class="num">10</span>, <span class="num">2</span>)   <span class="cm"># 0 2 4 6 8</span>
+<span class="fn">range</span>(<span class="num">10</span>, <span class="num">0</span>, <span class="op">-</span><span class="num">1</span>)  <span class="cm"># 10 9 8 ... 1</span>
+
+<span class="fn">list</span>(<span class="fn">range</span>(<span class="num">3</span>))     <span class="cm"># [0, 1, 2]</span>
+<span class="fn">tuple</span>([<span class="num">1</span>,<span class="num">2</span>])      <span class="cm"># (1, 2)</span>
+<span class="fn">set</span>([<span class="num">1</span>,<span class="num">1</span>,<span class="num">2</span>])      <span class="cm"># {1, 2}</span>
+
+<span class="fn">any</span>([<span class="kw">False</span>,<span class="kw">True</span>]) <span class="cm"># True  (any truthy)</span>
+<span class="fn">all</span>([<span class="kw">True</span>,<span class="kw">True</span>])  <span class="cm"># True  (all truthy)</span>
+
+<span class="fn">reversed</span>([<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>]) <span class="cm"># iterator (use list())</span>
+<span class="fn">enumerate</span>([<span class="st">"a"</span>,<span class="st">"b"</span>]) <span class="cm"># (0,"a") (1,"b")</span>
+<span class="fn">zip</span>([<span class="num">1</span>,<span class="num">2</span>],[<span class="num">3</span>,<span class="num">4</span>]) <span class="cm"># (1,3) (2,4)</span></pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="map filter reduce lambda sorted key">
+    <div class="card-header"><div class="card-dot" style="background:#d29922"></div><span class="card-title">map, filter, reduce</span></div>
+    <div class="card-body">
+<pre>nums <span class="op">=</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>]
+
+<span class="cm"># map — apply fn to each item</span>
+<span class="fn">list</span>(<span class="fn">map</span>(<span class="kw">lambda</span> x: x<span class="op">**</span><span class="num">2</span>, nums))  <span class="cm"># [1,4,9,16,25]</span>
+<span class="fn">list</span>(<span class="fn">map</span>(<span class="nb">str</span>, nums))           <span class="cm"># ['1','2','3','4','5']</span>
+
+<span class="cm"># filter — keep where fn is True</span>
+<span class="fn">list</span>(<span class="fn">filter</span>(<span class="kw">lambda</span> x: x<span class="op">%</span><span class="num">2</span><span class="op">==</span><span class="num">0</span>, nums)) <span class="cm"># [2,4]</span>
+
+<span class="cm"># reduce — fold into single value</span>
+<span class="kw">from</span> functools <span class="kw">import</span> reduce
+<span class="fn">reduce</span>(<span class="kw">lambda</span> a,b: a<span class="op">+</span>b, nums)  <span class="cm"># 15</span>
+
+<span class="cm"># sorted with key</span>
+words <span class="op">=</span> [<span class="st">"banana"</span>, <span class="st">"apple"</span>, <span class="st">"fig"</span>]
+<span class="fn">sorted</span>(words, key<span class="op">=</span><span class="fn">len</span>)   <span class="cm"># ['fig','apple','banana']</span></pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="bin hex oct int base convert number">
+    <div class="card-header"><div class="card-dot" style="background:#d29922"></div><span class="card-title">Base conversion</span></div>
+    <div class="card-body">
+<pre><span class="fn">bin</span>(<span class="num">10</span>)        <span class="cm"># '0b1010'  decimal → binary</span>
+<span class="fn">oct</span>(<span class="num">8</span>)         <span class="cm"># '0o10'   decimal → octal</span>
+<span class="fn">hex</span>(<span class="num">255</span>)       <span class="cm"># '0xff'   decimal → hex</span>
+
+<span class="fn">int</span>(<span class="st">'1010'</span>, <span class="num">2</span>) <span class="cm"># 10   binary → decimal</span>
+<span class="fn">int</span>(<span class="st">'ff'</span>, <span class="num">16</span>)  <span class="cm"># 255  hex → decimal</span>
+<span class="fn">int</span>(<span class="st">'10'</span>, <span class="num">8</span>)   <span class="cm"># 8    octal → decimal</span>
+
+<span class="cm"># bitwise operators</span>
+<span class="num">5</span> <span class="op">&</span> <span class="num">3</span>   <span class="cm"># 1   AND</span>
+<span class="num">5</span> <span class="op">|</span> <span class="num">3</span>   <span class="cm"># 7   OR</span>
+<span class="num">5</span> <span class="op">^</span> <span class="num">3</span>   <span class="cm"># 6   XOR</span>
+<span class="op">~</span><span class="num">5</span>      <span class="cm"># -6  NOT</span>
+<span class="num">5</span> <span class="op">&lt;&lt;</span> <span class="num">1</span>  <span class="cm"># 10  left shift</span>
+<span class="num">5</span> <span class="op">&gt;&gt;</span> <span class="num">1</span>  <span class="cm"># 2   right shift</span></pre>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== CONTROL FLOW ===== -->
+<div class="section" id="tab-flow">
+
+  <div class="card" data-keywords="if elif else conditional ternary">
+    <div class="card-header"><div class="card-dot" style="background:#ff7b72"></div><span class="card-title">if / elif / else</span></div>
+    <div class="card-body">
+<pre><span class="kw">if</span> x <span class="op">&gt;</span> <span class="num">0</span>:
+    <span class="fn">print</span>(<span class="st">"positive"</span>)
+<span class="kw">elif</span> x <span class="op">==</span> <span class="num">0</span>:
+    <span class="fn">print</span>(<span class="st">"zero"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"negative"</span>)
+
+<span class="cm"># ternary (one-liner)</span>
+result <span class="op">=</span> <span class="st">"even"</span> <span class="kw">if</span> x <span class="op">%</span> <span class="num">2</span> <span class="op">==</span> <span class="num">0</span> <span class="kw">else</span> <span class="st">"odd"</span>
+
+<span class="cm"># chained comparisons</span>
+<span class="kw">if</span> <span class="num">0</span> <span class="op">&lt;</span> x <span class="op">&lt;</span> <span class="num">100</span>:     <span class="cm"># valid Python!</span>
+    <span class="fn">print</span>(<span class="st">"in range"</span>)</pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="for loop while break continue range enumerate pass">
+    <div class="card-header"><div class="card-dot" style="background:#ff7b72"></div><span class="card-title">for & while loops</span></div>
+    <div class="card-body">
+<pre><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>):
+    <span class="kw">if</span> i <span class="op">==</span> <span class="num">3</span>: <span class="kw">continue</span>  <span class="cm"># skip 3</span>
+    <span class="kw">if</span> i <span class="op">==</span> <span class="num">4</span>: <span class="kw">break</span>     <span class="cm"># stop at 4</span>
+    <span class="fn">print</span>(i)
+
+<span class="cm"># for-else  (runs if no break)</span>
+<span class="kw">for</span> n <span class="kw">in</span> nums:
+    <span class="kw">if</span> n <span class="op">==</span> target:
+        <span class="kw">break</span>
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"not found"</span>)
+
+<span class="cm"># while</span>
+i <span class="op">=</span> <span class="num">0</span>
+<span class="kw">while</span> i <span class="op">&lt;</span> <span class="num">5</span>:
+    i <span class="op">+=</span> <span class="num">1</span>
+
+<span class="kw">while</span> <span class="kw">True</span>:
+    <span class="kw">break</span>     <span class="cm"># infinite until break</span></pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="try except finally raise error exception">
+    <div class="card-header"><div class="card-dot" style="background:#ff7b72"></div><span class="card-title">try / except</span></div>
+    <div class="card-body">
+<pre><span class="kw">try</span>:
+    x <span class="op">=</span> <span class="nb">int</span>(<span class="fn">input</span>())
+<span class="kw">except</span> ValueError:
+    <span class="fn">print</span>(<span class="st">"not a number"</span>)
+<span class="kw">except</span> (TypeError, KeyError) <span class="kw">as</span> e:
+    <span class="fn">print</span>(<span class="st">f"error: <span class="op">{</span>e<span class="op">}</span>"</span>)
+<span class="kw">except</span> Exception:
+    <span class="fn">print</span>(<span class="st">"catch-all"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"no error"</span>)    <span class="cm"># runs if no except</span>
+<span class="kw">finally</span>:
+    <span class="fn">print</span>(<span class="st">"always runs"</span>)
+
+<span class="cm"># raise manually</span>
+<span class="kw">raise</span> ValueError(<span class="st">"bad input"</span>)</pre>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== FUNCTIONS ===== -->
+<div class="section" id="tab-funcs">
+
+  <div class="card" data-keywords="def function args kwargs default return">
+    <div class="card-header"><div class="card-dot" style="background:#39d353"></div><span class="card-title">Defining functions</span></div>
+    <div class="card-body">
+<pre><span class="kw">def</span> <span class="fn">greet</span>(name, greeting<span class="op">=</span><span class="st">"Hello"</span>):
+    <span class="kw">return</span> <span class="st">f"<span class="op">{</span>greeting<span class="op">}</span>, <span class="op">{</span>name<span class="op">}</span>!"</span>
+
+greet(<span class="st">"Alice"</span>)               <span class="cm"># "Hello, Alice!"</span>
+greet(<span class="st">"Bob"</span>, <span class="st">"Hi"</span>)           <span class="cm"># "Hi, Bob!"</span>
+greet(greeting<span class="op">=</span><span class="st">"Hey"</span>, name<span class="op">=</span><span class="st">"Eve"</span>) <span class="cm"># keyword args</span>
+
+<span class="cm"># *args — variable positional args</span>
+<span class="kw">def</span> <span class="fn">add</span>(<span class="op">*</span>nums):
+    <span class="kw">return</span> <span class="fn">sum</span>(nums)
+
+<span class="cm"># **kwargs — variable keyword args</span>
+<span class="kw">def</span> <span class="fn">info</span>(<span class="op">**</span>details):
+    <span class="kw">for</span> k, v <span class="kw">in</span> details.<span class="fn">items</span>():
+        <span class="fn">print</span>(<span class="st">f"<span class="op">{</span>k<span class="op">}</span>=<span class="op">{</span>v<span class="op">}</span>"</span>)
+
+<span class="cm"># multiple return values (tuple)</span>
+<span class="kw">def</span> <span class="fn">minmax</span>(lst):
+    <span class="kw">return</span> <span class="fn">min</span>(lst), <span class="fn">max</span>(lst)</pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="lambda anonymous function one-liner">
+    <div class="card-header"><div class="card-dot" style="background:#39d353"></div><span class="card-title">Lambda functions</span></div>
+    <div class="card-body">
+<pre><span class="cm"># lambda: quick single-expression fn</span>
+sq <span class="op">=</span> <span class="kw">lambda</span> x: x<span class="op">**</span><span class="num">2</span>
+sq(<span class="num">4</span>)             <span class="cm"># 16</span>
+
+add <span class="op">=</span> <span class="kw">lambda</span> a, b: a <span class="op">+</span> b
+add(<span class="num">3</span>, <span class="num">4</span>)         <span class="cm"># 7</span>
+
+<span class="cm"># common: as key= argument</span>
+pairs <span class="op">=</span> [(<span class="num">1</span>,<span class="num">3</span>), (<span class="num">2</span>,<span class="num">1</span>), (<span class="num">0</span>,<span class="num">2</span>)]
+<span class="fn">sorted</span>(pairs, key<span class="op">=</span><span class="kw">lambda</span> p: p[<span class="num">1</span>])
+<span class="cm"># [(2,1), (0,2), (1,3)]</span>
+
+words <span class="op">=</span> [<span class="st">"hi"</span>, <span class="st">"hello"</span>, <span class="st">"hey"</span>]
+<span class="fn">sorted</span>(words, key<span class="op">=</span><span class="kw">lambda</span> w: w[<span class="op">-</span><span class="num">1</span>])
+<span class="cm"># sort by last character</span></pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="scope global local closure decorator">
+    <div class="card-header"><div class="card-dot" style="background:#39d353"></div><span class="card-title">Scope & closures</span></div>
+    <div class="card-body">
+<pre>x <span class="op">=</span> <span class="num">10</span>  <span class="cm"># global</span>
+
+<span class="kw">def</span> <span class="fn">foo</span>():
+    <span class="kw">global</span> x      <span class="cm"># modify global</span>
+    x <span class="op">=</span> <span class="num">20</span>
+
+<span class="cm"># closures — inner fn remembers outer vars</span>
+<span class="kw">def</span> <span class="fn">make_counter</span>():
+    count <span class="op">=</span> <span class="num">0</span>
+    <span class="kw">def</span> <span class="fn">inc</span>():
+        <span class="kw">nonlocal</span> count
+        count <span class="op">+=</span> <span class="num">1</span>
+        <span class="kw">return</span> count
+    <span class="kw">return</span> inc
+
+counter <span class="op">=</span> make_counter()
+counter()  <span class="cm"># 1</span>
+counter()  <span class="cm"># 2</span></pre>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== COMPREHENSIONS ===== -->
+<div class="section" id="tab-comprehensions">
+
+  <div class="card" data-keywords="list comprehension filter condition">
+    <div class="card-header"><div class="card-dot" style="background:#58a6ff"></div><span class="card-title">List comprehensions</span></div>
+    <div class="card-body">
+<pre><span class="cm"># [expression  for item in iterable  if condition]</span>
+
+squares <span class="op">=</span> [x<span class="op">**</span><span class="num">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">10</span>)]
+
+evens <span class="op">=</span> [x <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">20</span>) <span class="kw">if</span> x<span class="op">%</span><span class="num">2</span><span class="op">==</span><span class="num">0</span>]
+
+words <span class="op">=</span> [w.<span class="fn">upper</span>() <span class="kw">for</span> w <span class="kw">in</span> [<span class="st">"hi"</span>,<span class="st">"bye"</span>]]
+
+<span class="cm"># nested loops</span>
+pairs <span class="op">=</span> [(x,y) <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">3</span>) <span class="kw">for</span> y <span class="kw">in</span> <span class="fn">range</span>(<span class="num">3</span>)]
+
+<span class="cm"># conditional expression inside</span>
+labels <span class="op">=</span> [<span class="st">"even"</span> <span class="kw">if</span> x<span class="op">%</span><span class="num">2</span><span class="op">==</span><span class="num">0</span> <span class="kw">else</span> <span class="st">"odd"</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>)]
+
+<span class="cm"># flatten nested list</span>
+flat <span class="op">=</span> [n <span class="kw">for</span> row <span class="kw">in</span> [[<span class="num">1</span>,<span class="num">2</span>],[<span class="num">3</span>,<span class="num">4</span>]] <span class="kw">for</span> n <span class="kw">in</span> row]</pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="dict set comprehension generator expression">
+    <div class="card-header"><div class="card-dot" style="background:#58a6ff"></div><span class="card-title">Dict, set & generator</span></div>
+    <div class="card-body">
+<pre><span class="cm"># dict comprehension</span>
+sq_map <span class="op">=</span> {x: x<span class="op">**</span><span class="num">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>)}
+<span class="cm"># {0:0, 1:1, 2:4, 3:9, 4:16}</span>
+
+word_len <span class="op">=</span> {w: <span class="fn">len</span>(w) <span class="kw">for</span> w <span class="kw">in</span> [<span class="st">"hi"</span>, <span class="st">"bye"</span>]}
+
+<span class="cm"># set comprehension  (curly, no colon)</span>
+unique_sq <span class="op">=</span> {x<span class="op">**</span><span class="num">2</span> <span class="kw">for</span> x <span class="kw">in</span> [<span class="op">-</span><span class="num">2</span>, <span class="op">-</span><span class="num">1</span>, <span class="num">0</span>, <span class="num">1</span>, <span class="num">2</span>]}
+<span class="cm"># {0, 1, 4}</span>
+
+<span class="cm"># generator expression  (lazy, memory efficient)</span>
+total <span class="op">=</span> <span class="fn">sum</span>(x<span class="op">**</span><span class="num">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1000</span>))
+gen <span class="op">=</span> (x<span class="op">**</span><span class="num">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>))  <span class="cm"># lazy iterator</span>
+<span class="fn">next</span>(gen)   <span class="cm"># 0</span></pre>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== ITERTOOLS ===== -->
+<div class="section" id="tab-itertools">
+
+  <div class="card" data-keywords="itertools chain combinations permutations product repeat">
+    <div class="card-header"><div class="card-dot" style="background:#bc8cff"></div><span class="card-title">itertools</span></div>
+    <div class="card-body">
+<pre><span class="kw">from</span> itertools <span class="kw">import</span> *
+
+<span class="cm"># chain — link iterables together</span>
+<span class="fn">list</span>(<span class="fn">chain</span>([<span class="num">1</span>,<span class="num">2</span>], [<span class="num">3</span>,<span class="num">4</span>]))      <span class="cm"># [1,2,3,4]</span>
+
+<span class="cm"># combinations (no repeat)</span>
+<span class="fn">list</span>(<span class="fn">combinations</span>(<span class="st">"ABC"</span>, <span class="num">2</span>))   <span class="cm"># AB AC BC</span>
+
+<span class="cm"># permutations (order matters)</span>
+<span class="fn">list</span>(<span class="fn">permutations</span>([<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>], <span class="num">2</span>)) <span class="cm"># 6 pairs</span>
+
+<span class="cm"># product — cartesian product</span>
+<span class="fn">list</span>(<span class="fn">product</span>([<span class="num">0</span>,<span class="num">1</span>], repeat<span class="op">=</span><span class="num">2</span>))  <span class="cm"># all 2-bit combos</span>
+
+<span class="cm"># accumulate — running total</span>
+<span class="fn">list</span>(<span class="fn">accumulate</span>([<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>]))   <span class="cm"># [1,3,6,10]</span>
+
+<span class="cm"># groupby</span>
+<span class="kw">for</span> key, grp <span class="kw">in</span> <span class="fn">groupby</span>(<span class="st">"AABBBC"</span>):
+    <span class="fn">print</span>(key, <span class="fn">list</span>(grp))</pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="functools lru_cache partial reduce">
+    <div class="card-header"><div class="card-dot" style="background:#bc8cff"></div><span class="card-title">functools</span></div>
+    <div class="card-body">
+<pre><span class="kw">from</span> functools <span class="kw">import</span> lru_cache, partial, reduce
+
+<span class="cm"># lru_cache — memoize (cache results)</span>
+<span class="op">@</span>lru_cache(maxsize<span class="op">=</span><span class="kw">None</span>)
+<span class="kw">def</span> <span class="fn">fib</span>(n):
+    <span class="kw">if</span> n <span class="op">&lt;</span> <span class="num">2</span>: <span class="kw">return</span> n
+    <span class="kw">return</span> <span class="fn">fib</span>(n<span class="op">-</span><span class="num">1</span>) <span class="op">+</span> <span class="fn">fib</span>(n<span class="op">-</span><span class="num">2</span>)
+
+<span class="cm"># partial — freeze some args</span>
+<span class="kw">def</span> <span class="fn">power</span>(base, exp): <span class="kw">return</span> base<span class="op">**</span>exp
+square <span class="op">=</span> partial(power, exp<span class="op">=</span><span class="num">2</span>)
+square(<span class="num">5</span>)   <span class="cm"># 25</span>
+
+<span class="cm"># reduce</span>
+<span class="fn">reduce</span>(<span class="kw">lambda</span> a,b: a<span class="op">*</span>b, [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>])  <span class="cm"># 24</span></pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="heapq heap priority queue bisect binary search">
+    <div class="card-header"><div class="card-dot" style="background:#bc8cff"></div><span class="card-title">heapq & bisect</span></div>
+    <div class="card-body">
+<pre><span class="kw">import</span> heapq
+
+nums <span class="op">=</span> [<span class="num">3</span>, <span class="num">1</span>, <span class="num">4</span>, <span class="num">1</span>, <span class="num">5</span>]
+heapq.<span class="fn">heapify</span>(nums)       <span class="cm"># min-heap in-place</span>
+heapq.<span class="fn">heappush</span>(nums, <span class="num">2</span>)  <span class="cm"># add item</span>
+heapq.<span class="fn">heappop</span>(nums)      <span class="cm"># remove & return min</span>
+heapq.<span class="fn">nsmallest</span>(<span class="num">3</span>, nums) <span class="cm"># 3 smallest</span>
+heapq.<span class="fn">nlargest</span>(<span class="num">3</span>, nums)  <span class="cm"># 3 largest</span>
+
+<span class="kw">import</span> bisect
+
+a <span class="op">=</span> [<span class="num">1</span>, <span class="num">3</span>, <span class="num">5</span>, <span class="num">7</span>]
+bisect.<span class="fn">bisect_left</span>(a, <span class="num">4</span>)   <span class="cm"># 2  insert position</span>
+bisect.<span class="fn">insort</span>(a, <span class="num">4</span>)        <span class="cm"># insert in sorted order</span></pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="deque queue stack appendleft popleft rotate">
+    <div class="card-header"><div class="card-dot" style="background:#bc8cff"></div><span class="card-title">collections.deque</span></div>
+    <div class="card-body">
+<pre><span class="kw">from</span> collections <span class="kw">import</span> deque
+
+dq <span class="op">=</span> deque([<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>])
+
+dq.<span class="fn">append</span>(<span class="num">4</span>)       <span class="cm"># add right  [1,2,3,4]</span>
+dq.<span class="fn">appendleft</span>(<span class="num">0</span>)  <span class="cm"># add left   [0,1,2,3,4]</span>
+dq.<span class="fn">pop</span>()           <span class="cm"># remove right</span>
+dq.<span class="fn">popleft</span>()       <span class="cm"># remove left  O(1)!</span>
+dq.<span class="fn">rotate</span>(<span class="num">1</span>)       <span class="cm"># shift right by 1</span>
+
+<span class="cm"># fixed-size window</span>
+window <span class="op">=</span> deque(maxlen<span class="op">=</span><span class="num">3</span>)  <span class="cm"># auto-drops old items</span></pre>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== CLASSES ===== -->
+<div class="section" id="tab-classes">
+
+  <div class="card" data-keywords="class init self attribute method object instance">
+    <div class="card-header"><div class="card-dot" style="background:#39d353"></div><span class="card-title">Class basics</span></div>
+    <div class="card-body">
+<pre><span class="kw">class</span> <span class="fn">Dog</span>:
+    species <span class="op">=</span> <span class="st">"Canis"</span>      <span class="cm"># class attribute (shared)</span>
+
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name, age):
+        self.name <span class="op">=</span> name      <span class="cm"># instance attribute</span>
+        self.age <span class="op">=</span> age
+
+    <span class="kw">def</span> <span class="fn">bark</span>(self):
+        <span class="kw">return</span> <span class="st">f"<span class="op">{</span>self.name<span class="op">}</span> says woof!"</span>
+
+d <span class="op">=</span> Dog(<span class="st">"Rex"</span>, <span class="num">3</span>)
+d.name           <span class="cm"># "Rex"</span>
+d.<span class="fn">bark</span>()         <span class="cm"># "Rex says woof!"</span>
+Dog.species      <span class="cm"># "Canis"</span>
+
+<span class="cm"># classmethod & staticmethod</span>
+<span class="kw">class</span> <span class="fn">Math</span>:
+    <span class="op">@</span>staticmethod
+    <span class="kw">def</span> <span class="fn">add</span>(a, b): <span class="kw">return</span> a <span class="op">+</span> b
+
+    <span class="op">@</span>classmethod
+    <span class="kw">def</span> <span class="fn">describe</span>(cls): <span class="kw">return</span> cls.__name__</pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="inheritance super parent child subclass extend">
+    <div class="card-header"><div class="card-dot" style="background:#39d353"></div><span class="card-title">Inheritance</span></div>
+    <div class="card-body">
+<pre><span class="kw">class</span> <span class="fn">Animal</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name):
+        self.name <span class="op">=</span> name
+    <span class="kw">def</span> <span class="fn">speak</span>(self):
+        <span class="kw">return</span> <span class="st">"some sound"</span>
+
+<span class="kw">class</span> <span class="fn">Cat</span>(Animal):           <span class="cm"># inherit from Animal</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name, color):
+        <span class="fn">super</span>().<span class="fn">__init__</span>(name)  <span class="cm"># call parent init</span>
+        self.color <span class="op">=</span> color
+
+    <span class="kw">def</span> <span class="fn">speak</span>(self):           <span class="cm"># override</span>
+        <span class="kw">return</span> <span class="st">"meow"</span>
+
+c <span class="op">=</span> Cat(<span class="st">"Luna"</span>, <span class="st">"black"</span>)
+c.<span class="fn">speak</span>()                <span class="cm"># "meow"</span>
+<span class="fn">isinstance</span>(c, Animal)     <span class="cm"># True</span>
+<span class="fn">issubclass</span>(Cat, Animal)   <span class="cm"># True</span></pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="dunder magic methods str repr len eq lt add">
+    <div class="card-header"><div class="card-dot" style="background:#39d353"></div><span class="card-title">Dunder methods</span></div>
+    <div class="card-body">
+<pre><span class="kw">class</span> <span class="fn">Vector</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, x, y):
+        self.x, self.y <span class="op">=</span> x, y
+
+    <span class="kw">def</span> <span class="fn">__repr__</span>(self):       <span class="cm"># dev-friendly</span>
+        <span class="kw">return</span> <span class="st">f"Vector(<span class="op">{</span>self.x<span class="op">}</span>, <span class="op">{</span>self.y<span class="op">}</span>)"</span>
+
+    <span class="kw">def</span> <span class="fn">__str__</span>(self):        <span class="cm"># for print()</span>
+        <span class="kw">return</span> <span class="st">f"(<span class="op">{</span>self.x<span class="op">}</span>, <span class="op">{</span>self.y<span class="op">}</span>)"</span>
+
+    <span class="kw">def</span> <span class="fn">__eq__</span>(self, other):   <span class="cm"># ==</span>
+        <span class="kw">return</span> (self.x, self.y) <span class="op">==</span> (other.x, other.y)
+
+    <span class="kw">def</span> <span class="fn">__add__</span>(self, other):  <span class="cm"># +</span>
+        <span class="kw">return</span> Vector(self.x<span class="op">+</span>other.x, self.y<span class="op">+</span>other.y)
+
+    <span class="kw">def</span> <span class="fn">__len__</span>(self):        <span class="cm"># len(v)</span>
+        <span class="kw">return</span> <span class="num">2</span>
+
+<span class="cm"># also: __lt__ __gt__ __mul__ __getitem__ __iter__</span></pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="property getter setter decorator">
+    <div class="card-header"><div class="card-dot" style="background:#39d353"></div><span class="card-title">@property</span></div>
+    <div class="card-body">
+<pre><span class="kw">class</span> <span class="fn">Circle</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, r):
+        self._r <span class="op">=</span> r
+
+    <span class="op">@</span>property
+    <span class="kw">def</span> <span class="fn">radius</span>(self):
+        <span class="kw">return</span> self._r
+
+    <span class="op">@</span>radius.setter
+    <span class="kw">def</span> <span class="fn">radius</span>(self, v):
+        <span class="kw">if</span> v <span class="op">&lt;</span> <span class="num">0</span>: <span class="kw">raise</span> ValueError
+        self._r <span class="op">=</span> v
+
+    <span class="op">@</span>property
+    <span class="kw">def</span> <span class="fn">area</span>(self):           <span class="cm"># computed, read-only</span>
+        <span class="kw">return</span> <span class="num">3.14159</span> <span class="op">*</span> self._r <span class="op">**</span> <span class="num">2</span>
+
+c <span class="op">=</span> Circle(<span class="num">5</span>)
+c.radius      <span class="cm"># 5     (no parens — it's a property)</span>
+c.area        <span class="cm"># 78.5</span>
+c.radius <span class="op">=</span> <span class="num">10</span> <span class="cm"># calls setter</span></pre>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== REGEX ===== -->
+<div class="section" id="tab-regex">
+
+  <div class="card" data-keywords="regex re search match findall sub split">
+    <div class="card-header"><div class="card-dot" style="background:#bc8cff"></div><span class="card-title">re module</span></div>
+    <div class="card-body">
+<pre><span class="kw">import</span> re
+
+text <span class="op">=</span> <span class="st">"phone: 555-1234, fax: 555-5678"</span>
+
+<span class="cm"># findall — all non-overlapping matches</span>
+re.<span class="fn">findall</span>(<span class="st">r"\d+"</span>, text)
+<span class="cm"># ['555', '1234', '555', '5678']</span>
+
+<span class="cm"># search — first match (Match object or None)</span>
+m <span class="op">=</span> re.<span class="fn">search</span>(<span class="st">r"(\d+)-(\d+)"</span>, text)
+m.<span class="fn">group</span>()    <span class="cm"># "555-1234"   full match</span>
+m.<span class="fn">group</span>(<span class="num">1</span>)   <span class="cm"># "555"        first group</span>
+m.<span class="fn">groups</span>()   <span class="cm"># ('555', '1234')</span>
+
+<span class="cm"># match — only at start of string</span>
+re.<span class="fn">match</span>(<span class="st">r"phone"</span>, text)
+
+<span class="cm"># sub — replace</span>
+re.<span class="fn">sub</span>(<span class="st">r"\d+"</span>, <span class="st">"X"</span>, text)
+<span class="cm"># "phone: X-X, fax: X-X"</span>
+
+<span class="cm"># split on regex</span>
+re.<span class="fn">split</span>(<span class="st">r"[,\s]+"</span>, text)</pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="regex character class digit word whitespace">
+    <div class="card-header"><div class="card-dot" style="background:#bc8cff"></div><span class="card-title">Character classes</span></div>
+    <div class="card-body">
+<pre><span class="cm"># single-char shortcuts</span>
+\d   <span class="cm"># any digit         [0-9]</span>
+\D   <span class="cm"># NOT a digit</span>
+\w   <span class="cm"># word char         [a-zA-Z0-9_]</span>
+\W   <span class="cm"># NOT word char</span>
+\s   <span class="cm"># whitespace        [ \t\n\r]</span>
+\S   <span class="cm"># NOT whitespace</span>
+.    <span class="cm"># any char except \n</span>
+
+<span class="cm"># custom sets</span>
+[abc]      <span class="cm"># a, b, or c</span>
+[^abc]     <span class="cm"># anything BUT a, b, c</span>
+[a-z]      <span class="cm"># lowercase letters</span>
+[A-Za-z0-9] <span class="cm"># alphanumeric</span>
+
+<span class="cm"># anchors</span>
+^abc   <span class="cm"># starts with abc</span>
+abc$   <span class="cm"># ends with abc</span>
+\b     <span class="cm"># word boundary</span>
+
+<span class="cm"># escape special chars: . ^ $ * + ? ( ) [ ] { } | \</span>
+re.<span class="fn">findall</span>(<span class="st">r"\."</span>, <span class="st">"a.b.c"</span>)  <span class="cm"># ['.', '.']</span></pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="regex quantifier repeat star plus question optional">
+    <div class="card-header"><div class="card-dot" style="background:#bc8cff"></div><span class="card-title">Quantifiers & groups</span></div>
+    <div class="card-body">
+<pre><span class="cm"># quantifiers</span>
+a<span class="op">*</span>     <span class="cm"># 0 or more a</span>
+a<span class="op">+</span>     <span class="cm"># 1 or more a</span>
+a?     <span class="cm"># 0 or 1 a (optional)</span>
+a{<span class="num">3</span>}   <span class="cm"># exactly 3 a</span>
+a{<span class="num">2</span>,<span class="num">5</span>} <span class="cm"># 2 to 5 a</span>
+a{<span class="num">2</span>,}  <span class="cm"># 2 or more</span>
+
+<span class="cm"># lazy (non-greedy) — add ?</span>
+<span class="op">.+</span>?    <span class="cm"># 1+ chars, fewest possible</span>
+
+<span class="cm"># groups</span>
+(abc)         <span class="cm"># capturing group</span>
+(?:abc)       <span class="cm"># non-capturing</span>
+(?P&lt;name&gt;\d<span class="op">+</span>) <span class="cm"># named group</span>
+
+<span class="cm"># alternation</span>
+cat<span class="op">|</span>dog       <span class="cm"># either</span>
+
+<span class="cm"># flags</span>
+re.<span class="fn">findall</span>(<span class="st">r"hello"</span>, text, re.IGNORECASE)
+re.<span class="fn">findall</span>(<span class="st">r"^line"</span>, text, re.MULTILINE)</pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="regex common patterns email url phone ip">
+    <div class="card-header"><div class="card-dot" style="background:#bc8cff"></div><span class="card-title">Common patterns</span></div>
+    <div class="card-body">
+<pre><span class="cm"># integer / decimal</span>
+<span class="st">r"-?\d+"</span>           <span class="cm"># signed int</span>
+<span class="st">r"-?\d+\.\d+"</span>      <span class="cm"># decimal</span>
+
+<span class="cm"># word chars only</span>
+<span class="st">r"\w+"</span>             <span class="cm"># identifiers</span>
+
+<span class="cm"># whitespace split</span>
+re.<span class="fn">split</span>(<span class="st">r"\s+"</span>, text)
+
+<span class="cm"># strip non-alphanumeric  (palindrome prep)</span>
+clean <span class="op">=</span> re.<span class="fn">sub</span>(<span class="st">r"[^a-z0-9]"</span>, <span class="st">""</span>, s.<span class="fn">lower</span>())
+
+<span class="cm"># count vowels</span>
+<span class="fn">len</span>(re.<span class="fn">findall</span>(<span class="st">r"[aeiou]"</span>, s, re.I))
+
+<span class="cm"># basic email</span>
+<span class="st">r"[\w.-]+@[\w.-]+\.\w+"</span>
+
+<span class="cm"># extract numbers from string</span>
+re.<span class="fn">findall</span>(<span class="st">r"-?\d+\.?\d*"</span>, <span class="st">"abc 12 -3.5 x"</span>)
+<span class="cm"># ['12', '-3.5']</span></pre>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== GENERATORS ===== -->
+<div class="section" id="tab-generators">
+
+  <div class="card" data-keywords="generator yield lazy iterator function">
+    <div class="card-header"><div class="card-dot" style="background:#f0883e"></div><span class="card-title">Generators with yield</span></div>
+    <div class="card-body">
+<pre><span class="cm"># generator function — uses yield instead of return</span>
+<span class="kw">def</span> <span class="fn">count_up_to</span>(n):
+    i <span class="op">=</span> <span class="num">1</span>
+    <span class="kw">while</span> i <span class="op">&lt;=</span> n:
+        <span class="kw">yield</span> i        <span class="cm"># pauses & returns value</span>
+        i <span class="op">+=</span> <span class="num">1</span>
+
+gen <span class="op">=</span> count_up_to(<span class="num">3</span>)
+<span class="fn">next</span>(gen)         <span class="cm"># 1</span>
+<span class="fn">next</span>(gen)         <span class="cm"># 2</span>
+<span class="fn">list</span>(count_up_to(<span class="num">5</span>))  <span class="cm"># [1,2,3,4,5]</span>
+
+<span class="cm"># for-loop iterates a generator</span>
+<span class="kw">for</span> n <span class="kw">in</span> count_up_to(<span class="num">3</span>):
+    <span class="fn">print</span>(n)
+
+<span class="cm"># infinite generator (safe — lazy)</span>
+<span class="kw">def</span> <span class="fn">naturals</span>():
+    n <span class="op">=</span> <span class="num">1</span>
+    <span class="kw">while</span> <span class="kw">True</span>:
+        <span class="kw">yield</span> n
+        n <span class="op">+=</span> <span class="num">1</span>
+
+<span class="cm"># yield from — delegate to another iterable</span>
+<span class="kw">def</span> <span class="fn">chain_two</span>(a, b):
+    <span class="kw">yield from</span> a
+    <span class="kw">yield from</span> b</pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="iterator iter next StopIteration custom">
+    <div class="card-header"><div class="card-dot" style="background:#f0883e"></div><span class="card-title">iter / next / iterators</span></div>
+    <div class="card-body">
+<pre><span class="cm"># manually iterate any iterable</span>
+it <span class="op">=</span> <span class="fn">iter</span>([<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>])
+<span class="fn">next</span>(it)          <span class="cm"># 10</span>
+<span class="fn">next</span>(it)          <span class="cm"># 20</span>
+<span class="fn">next</span>(it, <span class="kw">None</span>)    <span class="cm"># 30  (default avoids StopIteration)</span>
+<span class="fn">next</span>(it, <span class="kw">None</span>)    <span class="cm"># None  (exhausted)</span>
+
+<span class="cm"># iter with sentinel — call fn until value matches</span>
+<span class="cm">#   reads lines until empty string</span>
+<span class="kw">for</span> line <span class="kw">in</span> <span class="fn">iter</span>(<span class="fn">input</span>, <span class="st">""</span>):
+    <span class="fn">print</span>(line)
+
+<span class="cm"># custom iterator class</span>
+<span class="kw">class</span> <span class="fn">Counter</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, limit):
+        self.i <span class="op">=</span> <span class="num">0</span>; self.limit <span class="op">=</span> limit
+    <span class="kw">def</span> <span class="fn">__iter__</span>(self):
+        <span class="kw">return</span> self
+    <span class="kw">def</span> <span class="fn">__next__</span>(self):
+        <span class="kw">if</span> self.i <span class="op">&gt;=</span> self.limit:
+            <span class="kw">raise</span> StopIteration
+        self.i <span class="op">+=</span> <span class="num">1</span>
+        <span class="kw">return</span> self.i</pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="generator expression memory efficient lazy">
+    <div class="card-header"><div class="card-dot" style="background:#f0883e"></div><span class="card-title">Generator expressions</span></div>
+    <div class="card-body">
+<pre><span class="cm"># like list comp but with () — lazy, memory-efficient</span>
+gen <span class="op">=</span> (x<span class="op">**</span><span class="num">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1000000</span>))
+
+<span class="cm"># perfect for sum/min/max/any/all</span>
+total <span class="op">=</span> <span class="fn">sum</span>(x<span class="op">*</span>x <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">100</span>))
+has_neg <span class="op">=</span> <span class="fn">any</span>(x <span class="op">&lt;</span> <span class="num">0</span> <span class="kw">for</span> x <span class="kw">in</span> nums)
+all_pos <span class="op">=</span> <span class="fn">all</span>(x <span class="op">&gt;</span> <span class="num">0</span> <span class="kw">for</span> x <span class="kw">in</span> nums)
+
+<span class="cm"># when fn takes a single iterable arg, parens optional</span>
+<span class="fn">sum</span>(x<span class="op">**</span><span class="num">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">10</span>))      <span class="cm"># OK</span>
+<span class="fn">max</span>(<span class="fn">len</span>(w) <span class="kw">for</span> w <span class="kw">in</span> words)        <span class="cm"># OK</span>
+
+<span class="cm"># careful: gens are exhausted after one pass</span>
+g <span class="op">=</span> (i <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">3</span>))
+<span class="fn">list</span>(g)   <span class="cm"># [0, 1, 2]</span>
+<span class="fn">list</span>(g)   <span class="cm"># []  empty now</span></pre>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== MODULES ===== -->
+<div class="section" id="tab-modules">
+
+  <div class="card" data-keywords="random choice shuffle randint sample seed">
+    <div class="card-header"><div class="card-dot" style="background:#58a6ff"></div><span class="card-title">random</span></div>
+    <div class="card-body">
+<pre><span class="kw">import</span> random
+
+random.<span class="fn">random</span>()           <span class="cm"># float in [0.0, 1.0)</span>
+random.<span class="fn">uniform</span>(<span class="num">1</span>, <span class="num">10</span>)      <span class="cm"># float in [1, 10]</span>
+random.<span class="fn">randint</span>(<span class="num">1</span>, <span class="num">6</span>)       <span class="cm"># int in [1, 6]   inclusive!</span>
+random.<span class="fn">randrange</span>(<span class="num">10</span>)       <span class="cm"># int in [0, 10)</span>
+random.<span class="fn">randrange</span>(<span class="num">2</span>, <span class="num">10</span>, <span class="num">2</span>) <span class="cm"># even nums 2..8</span>
+
+<span class="cm"># sequence operations</span>
+random.<span class="fn">choice</span>([<span class="st">"a"</span>,<span class="st">"b"</span>,<span class="st">"c"</span>])      <span class="cm"># single random</span>
+random.<span class="fn">choices</span>([<span class="st">"a"</span>,<span class="st">"b"</span>], k<span class="op">=</span><span class="num">3</span>)    <span class="cm"># k picks WITH replacement</span>
+random.<span class="fn">sample</span>([<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>], <span class="num">2</span>)     <span class="cm"># NO replacement</span>
+
+lst <span class="op">=</span> [<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>]
+random.<span class="fn">shuffle</span>(lst)         <span class="cm"># in-place shuffle</span>
+
+random.<span class="fn">seed</span>(<span class="num">42</span>)            <span class="cm"># reproducible</span></pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="datetime date time now today timedelta strftime">
+    <div class="card-header"><div class="card-dot" style="background:#58a6ff"></div><span class="card-title">datetime</span></div>
+    <div class="card-body">
+<pre><span class="kw">from</span> datetime <span class="kw">import</span> datetime, date, timedelta
+
+<span class="cm"># current</span>
+datetime.<span class="fn">now</span>()           <span class="cm"># 2025-... full timestamp</span>
+date.<span class="fn">today</span>()             <span class="cm"># 2025-05-03</span>
+
+<span class="cm"># construct</span>
+d <span class="op">=</span> date(<span class="num">2025</span>, <span class="num">5</span>, <span class="num">3</span>)
+dt <span class="op">=</span> datetime(<span class="num">2025</span>, <span class="num">5</span>, <span class="num">3</span>, <span class="num">14</span>, <span class="num">30</span>)
+
+<span class="cm"># attributes</span>
+dt.year   dt.month   dt.day
+dt.hour   dt.minute  dt.second
+dt.<span class="fn">weekday</span>()      <span class="cm"># 0=Mon ... 6=Sun</span>
+
+<span class="cm"># formatting</span>
+dt.<span class="fn">strftime</span>(<span class="st">"%Y-%m-%d %H:%M"</span>)  <span class="cm"># "2025-05-03 14:30"</span>
+dt.<span class="fn">strftime</span>(<span class="st">"%A, %b %d"</span>)       <span class="cm"># "Saturday, May 03"</span>
+
+<span class="cm"># parse from string</span>
+datetime.<span class="fn">strptime</span>(<span class="st">"2025-05-03"</span>, <span class="st">"%Y-%m-%d"</span>)
+
+<span class="cm"># arithmetic with timedelta</span>
+tomorrow <span class="op">=</span> date.<span class="fn">today</span>() <span class="op">+</span> timedelta(days<span class="op">=</span><span class="num">1</span>)
+diff <span class="op">=</span> date(<span class="num">2025</span>,<span class="num">12</span>,<span class="num">31</span>) <span class="op">-</span> date.<span class="fn">today</span>()
+diff.days        <span class="cm"># int days</span></pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="math sqrt log exp gcd lcm pi inf nan factorial">
+    <div class="card-header"><div class="card-dot" style="background:#58a6ff"></div><span class="card-title">math</span></div>
+    <div class="card-body">
+<pre><span class="kw">import</span> math
+
+math.<span class="fn">sqrt</span>(<span class="num">25</span>)        <span class="cm"># 5.0</span>
+math.<span class="fn">isqrt</span>(<span class="num">26</span>)       <span class="cm"># 5     integer sqrt</span>
+math.<span class="fn">pow</span>(<span class="num">2</span>, <span class="num">10</span>)      <span class="cm"># 1024.0  (use ** for int)</span>
+
+math.<span class="fn">floor</span>(<span class="num">3.9</span>)      <span class="cm"># 3</span>
+math.<span class="fn">ceil</span>(<span class="num">3.1</span>)       <span class="cm"># 4</span>
+math.<span class="fn">trunc</span>(<span class="op">-</span><span class="num">3.7</span>)     <span class="cm"># -3   (toward zero)</span>
+
+math.<span class="fn">log</span>(<span class="num">100</span>, <span class="num">10</span>)    <span class="cm"># 2.0</span>
+math.<span class="fn">log2</span>(<span class="num">8</span>)         <span class="cm"># 3.0</span>
+math.<span class="fn">exp</span>(<span class="num">1</span>)          <span class="cm"># 2.718...</span>
+
+math.<span class="fn">gcd</span>(<span class="num">12</span>, <span class="num">18</span>)     <span class="cm"># 6</span>
+math.<span class="fn">lcm</span>(<span class="num">4</span>, <span class="num">6</span>)       <span class="cm"># 12  (3.9+)</span>
+math.<span class="fn">factorial</span>(<span class="num">5</span>)    <span class="cm"># 120</span>
+math.<span class="fn">comb</span>(<span class="num">5</span>, <span class="num">2</span>)      <span class="cm"># 10  binomial nCr</span>
+math.<span class="fn">perm</span>(<span class="num">5</span>, <span class="num">2</span>)      <span class="cm"># 20  nPr</span>
+
+math.pi          <span class="cm"># 3.14159...</span>
+math.e           <span class="cm"># 2.71828...</span>
+math.inf         <span class="cm"># infinity</span>
+math.<span class="fn">isnan</span>(x)      <span class="cm"># NaN check</span></pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="import module from as standard library">
+    <div class="card-header"><div class="card-dot" style="background:#58a6ff"></div><span class="card-title">import patterns</span></div>
+    <div class="card-body">
+<pre><span class="kw">import</span> math
+math.<span class="fn">sqrt</span>(<span class="num">9</span>)
+
+<span class="kw">import</span> math <span class="kw">as</span> m
+m.<span class="fn">sqrt</span>(<span class="num">9</span>)
+
+<span class="kw">from</span> math <span class="kw">import</span> sqrt, pi
+<span class="fn">sqrt</span>(<span class="num">9</span>)
+
+<span class="kw">from</span> math <span class="kw">import</span> sqrt <span class="kw">as</span> s
+<span class="fn">s</span>(<span class="num">9</span>)
+
+<span class="kw">from</span> math <span class="kw">import</span> <span class="op">*</span>     <span class="cm"># avoid (pollutes namespace)</span>
+
+<span class="cm"># useful stdlib for codewars:</span>
+<span class="cm"># math, random, re, itertools, functools</span>
+<span class="cm"># collections (Counter, defaultdict, deque)</span>
+<span class="cm"># string, datetime, heapq, bisect</span>
+
+<span class="kw">import</span> string
+string.ascii_lowercase   <span class="cm"># "abc...z"</span>
+string.ascii_uppercase   <span class="cm"># "ABC...Z"</span>
+string.digits            <span class="cm"># "0123456789"</span>
+string.punctuation       <span class="cm"># "!\"#$%&'()*..."</span></pre>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== TRICKS ===== -->
+<div class="section" id="tab-tricks">
+
+  <div class="card" data-keywords="palindrome reverse string check">
+    <div class="card-header"><div class="card-dot" style="background:#ff7b72"></div><span class="card-title">String tricks</span></div>
+    <div class="card-body">
+<pre><span class="cm"># reverse a string</span>
+s[::<span class="op">-</span><span class="num">1</span>]
+
+<span class="cm"># palindrome check</span>
+s <span class="op">==</span> s[::<span class="op">-</span><span class="num">1</span>]
+
+<span class="cm"># clean palindrome (ignore case/punct)</span>
+clean <span class="op">=</span> <span class="st">""</span>.<span class="fn">join</span>(c.<span class="fn">lower</span>() <span class="kw">for</span> c <span class="kw">in</span> s <span class="kw">if</span> c.<span class="fn">isalnum</span>())
+<span class="kw">return</span> clean <span class="op">==</span> clean[::<span class="op">-</span><span class="num">1</span>]
+
+<span class="cm"># anagram check</span>
+<span class="fn">sorted</span>(a) <span class="op">==</span> <span class="fn">sorted</span>(b)
+
+<span class="cm"># count vowels</span>
+<span class="fn">sum</span>(<span class="num">1</span> <span class="kw">for</span> c <span class="kw">in</span> s.<span class="fn">lower</span>() <span class="kw">if</span> c <span class="kw">in</span> <span class="st">"aeiou"</span>)
+
+<span class="cm"># reverse words in sentence</span>
+<span class="st">" "</span>.<span class="fn">join</span>(s.<span class="fn">split</span>()[::<span class="op">-</span><span class="num">1</span>])
+
+<span class="cm"># reverse each word, keep order</span>
+<span class="st">" "</span>.<span class="fn">join</span>(w[::<span class="op">-</span><span class="num">1</span>] <span class="kw">for</span> w <span class="kw">in</span> s.<span class="fn">split</span>())
+
+<span class="cm"># caesar cipher (shift by n)</span>
+<span class="kw">import</span> string
+shifted <span class="op">=</span> s.<span class="fn">translate</span>(<span class="fn">str</span>.<span class="fn">maketrans</span>(
+    string.ascii_lowercase,
+    string.ascii_lowercase[<span class="num">3</span>:] <span class="op">+</span> string.ascii_lowercase[:<span class="num">3</span>]
+))</pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="list trick remove duplicates flatten chunks">
+    <div class="card-header"><div class="card-dot" style="background:#ff7b72"></div><span class="card-title">List tricks</span></div>
+    <div class="card-body">
+<pre><span class="cm"># remove duplicates (keep order)</span>
+<span class="fn">list</span>(<span class="fn">dict</span>.<span class="fn">fromkeys</span>(lst))
+
+<span class="cm"># remove duplicates (no order)</span>
+<span class="fn">list</span>(<span class="fn">set</span>(lst))
+
+<span class="cm"># find duplicates</span>
+<span class="kw">from</span> collections <span class="kw">import</span> Counter
+[k <span class="kw">for</span> k, v <span class="kw">in</span> Counter(lst).<span class="fn">items</span>() <span class="kw">if</span> v <span class="op">&gt;</span> <span class="num">1</span>]
+
+<span class="cm"># flatten one level</span>
+flat <span class="op">=</span> [x <span class="kw">for</span> sub <span class="kw">in</span> nested <span class="kw">for</span> x <span class="kw">in</span> sub]
+<span class="cm"># or:</span>
+<span class="kw">from</span> itertools <span class="kw">import</span> chain
+flat <span class="op">=</span> <span class="fn">list</span>(chain.<span class="fn">from_iterable</span>(nested))
+
+<span class="cm"># chunk into size-n pieces</span>
+[lst[i:i<span class="op">+</span>n] <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">0</span>, <span class="fn">len</span>(lst), n)]
+
+<span class="cm"># transpose matrix</span>
+<span class="fn">list</span>(<span class="fn">map</span>(<span class="fn">list</span>, <span class="fn">zip</span>(<span class="op">*</span>matrix)))
+
+<span class="cm"># rotate list by k</span>
+lst[k:] <span class="op">+</span> lst[:k]
+
+<span class="cm"># find index of max/min</span>
+lst.<span class="fn">index</span>(<span class="fn">max</span>(lst))
+<span class="fn">max</span>(<span class="fn">range</span>(<span class="fn">len</span>(lst)), key<span class="op">=</span>lst.<span class="fn">__getitem__</span>)</pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="number trick digit sum even odd prime">
+    <div class="card-header"><div class="card-dot" style="background:#ff7b72"></div><span class="card-title">Number tricks</span></div>
+    <div class="card-body">
+<pre><span class="cm"># sum of digits</span>
+<span class="fn">sum</span>(<span class="fn">int</span>(d) <span class="kw">for</span> d <span class="kw">in</span> <span class="fn">str</span>(n))
+
+<span class="cm"># reverse digits of number</span>
+<span class="fn">int</span>(<span class="fn">str</span>(n)[::<span class="op">-</span><span class="num">1</span>])
+
+<span class="cm"># number → list of digits</span>
+[<span class="fn">int</span>(d) <span class="kw">for</span> d <span class="kw">in</span> <span class="fn">str</span>(n)]
+
+<span class="cm"># check even/odd</span>
+n <span class="op">%</span> <span class="num">2</span> <span class="op">==</span> <span class="num">0</span>          <span class="cm"># even</span>
+n <span class="op">&</span> <span class="num">1</span>                 <span class="cm"># 1 if odd, 0 if even (faster)</span>
+
+<span class="cm"># prime check</span>
+<span class="kw">def</span> <span class="fn">is_prime</span>(n):
+    <span class="kw">if</span> n <span class="op">&lt;</span> <span class="num">2</span>: <span class="kw">return</span> <span class="kw">False</span>
+    <span class="kw">return</span> <span class="fn">all</span>(n <span class="op">%</span> i <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">2</span>, <span class="fn">int</span>(n<span class="op">**</span><span class="num">0.5</span>)<span class="op">+</span><span class="num">1</span>))
+
+<span class="cm"># clamp value between min/max</span>
+<span class="fn">max</span>(low, <span class="fn">min</span>(value, high))
+
+<span class="cm"># sign of number  (-1, 0, 1)</span>
+(n <span class="op">&gt;</span> <span class="num">0</span>) <span class="op">-</span> (n <span class="op">&lt;</span> <span class="num">0</span>)
+
+<span class="cm"># average</span>
+<span class="fn">sum</span>(lst) <span class="op">/</span> <span class="fn">len</span>(lst)</pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="conditional ternary one liner short circuit">
+    <div class="card-header"><div class="card-dot" style="background:#ff7b72"></div><span class="card-title">One-liners</span></div>
+    <div class="card-body">
+<pre><span class="cm"># ternary</span>
+result <span class="op">=</span> a <span class="kw">if</span> condition <span class="kw">else</span> b
+
+<span class="cm"># default value if None/falsy</span>
+name <span class="op">=</span> user_input <span class="kw">or</span> <span class="st">"Anonymous"</span>
+
+<span class="cm"># multiple ternaries (avoid nesting too much)</span>
+sign <span class="op">=</span> <span class="st">"pos"</span> <span class="kw">if</span> n <span class="op">&gt;</span> <span class="num">0</span> <span class="kw">else</span> <span class="st">"neg"</span> <span class="kw">if</span> n <span class="op">&lt;</span> <span class="num">0</span> <span class="kw">else</span> <span class="st">"zero"</span>
+
+<span class="cm"># swap without temp</span>
+a, b <span class="op">=</span> b, a
+
+<span class="cm"># count items matching condition</span>
+<span class="fn">sum</span>(<span class="num">1</span> <span class="kw">for</span> x <span class="kw">in</span> lst <span class="kw">if</span> x <span class="op">&gt;</span> <span class="num">0</span>)
+
+<span class="cm"># check all/any condition</span>
+<span class="fn">all</span>(x <span class="op">&gt;</span> <span class="num">0</span> <span class="kw">for</span> x <span class="kw">in</span> lst)
+<span class="fn">any</span>(x <span class="op">==</span> target <span class="kw">for</span> x <span class="kw">in</span> lst)
+
+<span class="cm"># dict from two lists</span>
+<span class="fn">dict</span>(<span class="fn">zip</span>(keys, values))
+
+<span class="cm"># invert a dict</span>
+{v: k <span class="kw">for</span> k, v <span class="kw">in</span> d.<span class="fn">items</span>()}
+
+<span class="cm"># most frequent item</span>
+<span class="fn">max</span>(<span class="fn">set</span>(lst), key<span class="op">=</span>lst.<span class="fn">count</span>)</pre>
+    </div>
+  </div>
+
+  <div class="card" data-keywords="codewars tip trick gotcha">
+    <div class="card-header"><div class="card-dot" style="background:#ff7b72"></div><span class="card-title">Codewars gotchas</span></div>
+    <div class="card-body">
+<pre><span class="cm"># mutable default args — DON'T</span>
+<span class="kw">def</span> <span class="fn">bad</span>(x, lst<span class="op">=</span>[]):  <span class="cm"># shared between calls!</span>
+    lst.<span class="fn">append</span>(x)
+    <span class="kw">return</span> lst
+
+<span class="cm"># use None instead</span>
+<span class="kw">def</span> <span class="fn">good</span>(x, lst<span class="op">=</span><span class="kw">None</span>):
+    <span class="kw">if</span> lst <span class="kw">is</span> <span class="kw">None</span>: lst <span class="op">=</span> []
+    lst.<span class="fn">append</span>(x); <span class="kw">return</span> lst
+
+<span class="cm"># int division gotcha</span>
+<span class="num">10</span> <span class="op">/</span> <span class="num">3</span>     <span class="cm"># 3.333  (float!)</span>
+<span class="num">10</span> <span class="op">//</span> <span class="num">3</span>    <span class="cm"># 3      (int floor)</span>
+
+<span class="cm"># list copy gotcha</span>
+b <span class="op">=</span> a            <span class="cm"># reference — same object!</span>
+b <span class="op">=</span> a.<span class="fn">copy</span>()     <span class="cm"># shallow copy</span>
+b <span class="op">=</span> a[:]         <span class="cm"># shallow copy</span>
+<span class="kw">import</span> copy
+b <span class="op">=</span> copy.<span class="fn">deepcopy</span>(a)  <span class="cm"># deep copy (nested)</span>
+
+<span class="cm"># is vs ==</span>
+[<span class="num">1</span>] <span class="op">==</span> [<span class="num">1</span>]      <span class="cm"># True   (value equal)</span>
+[<span class="num">1</span>] <span class="kw">is</span> [<span class="num">1</span>]      <span class="cm"># False  (different objects)</span>
+x <span class="kw">is</span> <span class="kw">None</span>       <span class="cm"># preferred over == None</span>
+
+<span class="cm"># range is exclusive on right</span>
+<span class="fn">list</span>(<span class="fn">range</span>(<span class="num">1</span>, <span class="num">5</span>))  <span class="cm"># [1, 2, 3, 4]  no 5!</span></pre>
+    </div>
+  </div>
+
+</div>
+
+</main>
+
+<script>
+const tabs = document.querySelectorAll('.tab');
+const sections = document.querySelectorAll('.section');
+const searchInput = document.getElementById('search');
+const searchResults = document.getElementById('search-results');
+const noResults = document.getElementById('no-results');
+let allCards = [];
+let lastActiveTab = 'basics';
+
+document.querySelectorAll('.card').forEach(card => {
+  allCards.push({
+    el: card.cloneNode(true),
+    keywords: (card.dataset.keywords || '') + ' ' + (card.querySelector('.card-title')?.textContent || '') + ' ' + (card.querySelector('pre')?.textContent || '')
+  });
+});
+
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    searchInput.value = '';
+    lastActiveTab = tab.dataset.tab;
+    showTab(tab.dataset.tab);
+  });
+});
+
+function showTab(tabId) {
+  tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
+  sections.forEach(s => s.classList.remove('active'));
+  searchResults.classList.remove('active');
+  const target = document.getElementById('tab-' + tabId);
+  if (target) target.classList.add('active');
+}
+
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim().toLowerCase();
+  if (!q) {
+    showTab(lastActiveTab);
+    return;
+  }
+  tabs.forEach(t => t.classList.remove('active'));
+  sections.forEach(s => s.classList.remove('active'));
+  searchResults.classList.add('active');
+
+  const existing = searchResults.querySelectorAll('.card');
+  existing.forEach(c => c.remove());
+
+  const terms = q.split(' ').filter(Boolean);
+  let matched = 0;
+  allCards.forEach(({el, keywords}) => {
+    if (terms.every(t => keywords.toLowerCase().includes(t))) {
+      searchResults.appendChild(el.cloneNode(true));
+      matched++;
+    }
+  });
+  noResults.classList.toggle('show', matched === 0);
+});
+</script>
+</body>
+</html>
